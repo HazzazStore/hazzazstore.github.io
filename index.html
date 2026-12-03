@@ -74,6 +74,14 @@
     .system-release a { color: inherit; text-decoration: underline; }
     .system-release a:focus { outline: 2px solid currentColor; outline-offset: 2px; }
   </style>
+  <style>
+    .store-details-link {
+      display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .55rem;
+      color: #ff8c99; font: 600 .9375rem/1.5 Tahoma, Arial, sans-serif;
+      letter-spacing: normal; text-transform: none; text-decoration: underline; text-underline-offset: .2em;
+    }
+    .store-details-link:focus { outline: 2px solid currentColor; outline-offset: 2px; }
+  </style>
 </head>
 <body>
 <div class="shell">
@@ -94,12 +102,14 @@
         <div class="run" id="run" role="status"><span id="run-label">التشغيل التلقائي</span><span class="run-icon" aria-hidden="true">↻</span></div>
         <button class="run" id="retry" type="button" hidden>إعادة المحاولة</button>
         <p class="hint">افتح الرابط وانتظر فقط. سيتم اكتشاف الإصدار وحفظ ملفاته وتشغيل GoldHEN تلقائيًا. أبقِ الإنترنت متصلًا في أول زيارة حتى يكتمل الحفظ.</p>
-        <a class="contact" href="tel:0917777697" aria-label="اتصل بمتجر Hazzaz Store على الرقم 0917777697">0917777697</a>
+        <a class="contact" href="tel:+218917777697" aria-label="اتصل بمتجر Hazzaz Store على الرقم 0917777697"><bdi dir="ltr">0917777697</bdi></a>
       </div>
     </section>
   </main>
   <footer>Hazzaz Store • الثقة والأمانة • Engine: GamerHack / PSFree / GoldHEN / Afterglow / WebKitty contributors
       <p class="system-release" dir="rtl">أضافت سوني إصلاحات أمنية في إصدار <bdi dir="ltr">PS4 14.02</bdi>. <a href="https://www.playstation.com/ar-ae/support/hardware/ps4/system-software-info/">ملاحظات الإصدار</a></p>
+    
+      <a class="store-details-link" href="/contact/" hreflang="ar" lang="ar" dir="rtl">بطاقة المتجر</a>
     </footer>
 </div>
 <script src="auto-cache.js"></script>
