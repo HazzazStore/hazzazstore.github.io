@@ -45,10 +45,10 @@ Afterglow تجريبي ويدعم 13.52 و14.00 فقط؛ الدعم التلقا
 
 A failed online manifest check now resumes the existing complete cache when Application Cache returns to IDLE or has an update ready. UNCACHED, incomplete and OBSOLETE states still stop instead of reporting a successful save. Existing firmware cache markers are retained; a failed update does not advance their revision. The exact 14.00 execution URL, including its query string, is explicitly cached so offline navigation does not depend on a previous online execution having saved it as an implicit master entry. Regression checks cover these offline states; physical PS4 offline execution remains unverified here.
 
-## PS4 14.04 عبر GamerReady — 2026-12-17
+## PS4 14.04 — المسار المحمي ذو 8 مراحل — 2026-12-18
 
-أُضيف مسار مستقل داخل `1404/` من الموقع المنشور [GamerReady op1](https://gamerready.github.io/op1/) بتاريخ 17 ديسمبر 2026. يكتشف المسار إصدار الجهاز، ويحفظ الملفات للاستخدام دون اتصال، ويعرض اختيار GoldHEN أو HEN. تحتفظ ملفات JavaScript وBIN ببصمات SHA-256 للنسخة المنشورة، وتوجد البصمات في `1404/UPSTREAM.json`.
+رُقّي المسار `1404/` إلى مصدر [azmoe/1404hen-fix](https://github.com/azmoe/1404hen-fix) عند المراجعة `7814c4cd3b0e8d079bf1ba55fb5472fbc1e86faa`. يبدأ بفحص Preflight للقراءة فقط ثم يتابع سبع بوابات تنفيذ، ويعرض تقرير تشخيص عند التوقف. GoldHEN v2.4b19 هو الحمولة الوحيدة في الواجهة.
 
-التعديلات الخاصة بـHazzaz Store محصورة في `1404/index.html` و`1404/load.html` و`1404/cache.appcache` وصورة الهوية. مسارات الإصدارات السابقة وملفاتها باقية كما كانت. أُضيف توجيه 14.04 فقط إلى `1404/index.html`.
+التعديلات الخاصة بـHazzaz Store محصورة في التصميم الأسود/الأحمر الخفيف للصفحات الثلاث وإعادة توليد ملفي الكاش. ملفات المحرك والمراحل والحمولات مطابقة للمصدر وبصماتها موثقة في `1404/UPSTREAM.json`. النسخة السابقة المبنية على GamerReady محفوظة كاملة في `1404-gamerready/`.
 
-تمت اختبارات بنية الملفات، الكاش، اختيار GoldHEN/HEN، وتطابق ملفات المحرك محليًا. لم يُختبر تشغيل الثغرة على جهاز PS4 فعلي في بيئة التطوير.
+تمت اختبارات توافق الموديلات ومحاكاة Preflight وبنية الكاش محليًا. أكمل GoldHEN v2.4b19 المسار الأساسي على جهاز 14.04 بحسب توثيق المصدر، لكن تحسينات التخطيط الأحدث وميزة Pro DMEM التجريبية لا تُعد ضمانًا لكل جهاز؛ يلزم اختبار جهاز فعلي لكل موديل وإقلاعة.

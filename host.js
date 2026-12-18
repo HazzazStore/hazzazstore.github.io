@@ -31,7 +31,12 @@
   label.textContent = "تشغيل GoldHEN تلقائيًا";
   if (route.page) {
     try { sessionStorage.removeItem(route.session); } catch (e) {}
-    cache.textContent = "سيتم حفظ ملفات إصدارك ثم بدء التشغيل تلقائيًا.";
+    if (firmware === "14.04") {
+      label.textContent = "اختيار الجهاز وتشغيل GoldHEN";
+      cache.textContent = "ستفتح أداة 14.04 المحمية؛ اختر موديل جهازك ثم اضغط START LOADER وبعدها JB مرة واحدة.";
+    } else {
+      cache.textContent = "سيتم حفظ ملفات إصدارك ثم بدء التشغيل تلقائيًا.";
+    }
     setTimeout(function () { location.replace(route.page); }, 500);
     return;
   }

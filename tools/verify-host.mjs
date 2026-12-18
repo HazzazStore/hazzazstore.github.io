@@ -121,7 +121,7 @@ test('upstream engine and binary bytes match the pinned published source',()=>{
 test('earlier engine, payload and image files are byte-identical to production',()=>{
   const changed=new Set(['700.manifest','900.manifest','README.md','afterglow/cache.appcache','afterglow/index.html','cache.appcache','cache700.html','cache900.html','cachecss.html','cacheslopkit.html','css.manifest','host.js','index.html','slopkit.manifest']);
   const base='a33b8336412ab9c57c7b68c97a8c55b9797ef509';const files=execFileSync('git',['ls-tree','-r','--name-only',base],{cwd:root,encoding:'utf8'}).trim().split('\n');
-  let preserved=0;for(const file of files){if(changed.has(file))continue;const original=execFileSync('git',['show',base+':'+file],{cwd:root,maxBuffer:10*1024*1024});assert.deepEqual(fs.readFileSync(path.join(root,file)),original,file);preserved++;}assert.equal(preserved,112);
+  let preserved=0;for(const file of files){if(changed.has(file))continue;const original=execFileSync('git',['show',base+':'+file],{cwd:root,maxBuffer:10*1024*1024});assert.deepEqual(fs.readFileSync(path.join(root,file)),original,file);preserved++;}assert.equal(preserved,113);
 });
 test('all cache manifests resolve to real files and include automatic controllers',()=>{
   for(const file of ['700.manifest','900.manifest','css.manifest','slopkit.manifest','cache.appcache','afterglow/cache.appcache','webkitty/cache.appcache']){
@@ -137,37 +137,41 @@ test('automatic pages contain no required install or launch buttons',()=>{
     for(const match of html.matchAll(/<script\b[^>]*src="([^"]+)"/g))assert.ok(fs.existsSync(path.resolve(root,path.dirname(name),match[1])),name+' script '+match[1]);
   }
 });
-test('14.04 GamerReady mirror preserves runtime bytes and has a complete cache',()=>{
+test('14.04 guarded mirror preserves upstream runtime bytes and has a complete hashed cache',()=>{
   const base=path.join(root,'1404');
   const upstream=JSON.parse(fs.readFileSync(path.join(base,'UPSTREAM.json'),'utf8'));
-  const modified=new Set(upstream.modified_files);
   const digest=data=>crypto.createHash('sha256').update(data).digest('hex');
-  for(const [file,expected] of Object.entries(upstream.original_files_sha256)){
-    if(modified.has(file))continue;
+  for(const [file,expected] of Object.entries(upstream.runtime_sha256)){
     assert.equal(digest(fs.readFileSync(path.join(base,file))),expected,file);
   }
-  const inline=file=>[...fs.readFileSync(path.join(base,file),'utf8').matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>digest(match[1]));
-  assert.deepEqual(inline('index.html'),upstream.original_index_inline_scripts_sha256);
-  assert.deepEqual(inline('load.html'),upstream.original_load_inline_scripts_sha256);
+  const canonical=fs.readFileSync(path.join(base,'index.html'));
+  assert.deepEqual(fs.readFileSync(path.join(base,'h.html')),canonical);
+  assert.deepEqual(fs.readFileSync(path.join(base,'lite.html')),canonical);
+  assert.match(canonical.toString('utf8'),/HAZZAZ STORE • PS4 14\.04/);
+  assert.match(canonical.toString('utf8'),/Hazzaz Stable \/ v2\.4b19 \/ 8 gated steps/);
+  assert.match(canonical.toString('utf8'),/border:2px solid #ef233c/);
   const manifest=fs.readFileSync(path.join(base,'cache.appcache'),'utf8');
-  let section='CACHE';const entries=[];
+  const build=(manifest.match(/^# build (fw1404-[0-9a-f]{12})$/m)||[])[1];
+  assert.ok(build,'cache build id');
+  const entries=new Map();let section='CACHE';
   for(let line of manifest.split('\n')){
     line=line.trim();
     if(!line||line.startsWith('#')||line==='CACHE MANIFEST')continue;
     if(line.endsWith(':')){section=line.slice(0,-1);continue;}
     if(section!=='CACHE')continue;
-    const name=line.split('?')[0];
+    const match=/^(\S+) #([0-9a-f]{64})$/.exec(line);assert.ok(match,'hashed cache row: '+line);
+    const name=match[1].split('?')[0];
     let target=path.resolve(base,name);
     assert.ok(target===base||target.startsWith(base+path.sep));
-    if(fs.existsSync(target)&&fs.statSync(target).isDirectory())target=path.join(target,'index.html');
     assert.ok(fs.existsSync(target),'1404/cache.appcache -> '+name);
-    entries.push(line);
+    assert.equal(digest(fs.readFileSync(target)),match[2],'cache hash '+name);
+    entries.set(name,match[1]);
   }
-  for(const file of Object.keys(upstream.original_files_sha256)){
-    if(file==='cache.appcache')continue;
-    assert.ok(entries.some(entry=>entry.split('?')[0]===file),'cache missing '+file);
-  }
-  assert.ok(entries.includes(upstream.added_files[0]),'cache missing brand logo');
-  assert.match(fs.readFileSync(path.join(base,'index.html'),'utf8'),/Hazzaz Store/);
+  for(const file of ['index.html','h.html','lite.html','host.js','chain_afunix.js','core.js','mem.js','int64.js','ps4_offsets.js','rpc_worker.js','patches/1404patch.bin','patches/goldhen_1404.bin','stages/00_preflight.js','stages/01_fire_bh.js','stages/02_hen_def.js','fw14_patch_kexec_1404.js'])assert.ok(entries.has(file),'cache missing '+file);
+  assert.equal(entries.get('host.js'),'host.js?v='+build);
+  assert.equal(entries.get('chain_afunix.js'),'chain_afunix.js?v='+build);
+  assert.match(fs.readFileSync(path.join(base,'sw.js'),'utf8'),new RegExp('var VERSION = "'+build+'"'));
+  assert.equal(digest(fs.readFileSync(path.join(base,'patches/goldhen_1404.bin'))),'7d5985ae6ffd22d66f2a25dd56d0ce3212f87fdd4e67bd7d309401bba2991870');
+  for(const file of ['UPSTREAM.json','load.html','brand-logo.jpg','bin/goldhen_1404.bin'])assert.ok(fs.existsSync(path.join(root,'1404-gamerready',file)),'backup missing '+file);
 });
 console.log('\n'+checks+' checks passed. Physical-console execution remains unverified.');
